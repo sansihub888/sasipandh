@@ -1,0 +1,1440 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <title>ตรรกวิบัติ & ปริทรรศน์ Quiz – ม.4 ({totalQuestions} ข้อ)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --accent: #f97316;
+      --accent-soft: #fed7aa;
+      --correct: #22c55e;
+      --wrong: #ef4444;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #1e293b 0, #020617 55%, #000 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .game-shell {
+      width: 100%;
+      max-width: 900px;
+      background: linear-gradient(145deg, #020617, #020617 30%, #111827);
+      border-radius: 24px;
+      box-shadow: 0 25px 60px rgba(0,0,0,.8);
+      padding: 18px;
+      border: 1px solid rgba(148,163,184,.35);
+      position: relative;
+      overflow: hidden;
+    }
+    .brand-mark {
+      position: absolute;
+      top: 4px;
+      left: 10px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #ff3333;
+      text-shadow: 0 0 6px rgba(0,0,0,0.85);
+      letter-spacing: 0.03em;
+      z-index: 10;
+      pointer-events: none;
+    }
+    @media (max-width: 640px) {
+      .brand-mark {
+        font-size: 0.95rem;
+        top: 4px;
+        left: 8px;
+      }
+    }
+    .glow-orb {
+      position: absolute;
+      border-radius: 999px;
+      filter: blur(40px);
+      opacity: .5;
+      z-index: -1;
+    }
+    .glow-orb.orb-1 {
+      width: 220px; height: 220px;
+      background: rgba(239,68,68,.55);
+      top: -60px; right: -60px;
+    }
+    .glow-orb.orb-2 {
+      width: 200px; height: 200px;
+      background: rgba(56,189,248,.5);
+      bottom: -80px; left: -80px;
+    }
+    header.game-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+      margin-top: 18px;
+    }
+    .title-block h1 {
+      font-size: 1.3rem;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .title-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(15,23,42,.8);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: .72rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+    .title-pill span.em {
+      color: var(--accent);
+    }
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: .75rem;
+      color: var(--muted);
+    }
+    .meta span {
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(15,23,42,.65);
+    }
+    .level-badge {
+      font-size: .8rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(248,250,252,.03);
+      border: 1px solid rgba(148,163,184,.6);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .chip-dot {
+      width: 8px; height: 8px;
+      border-radius: 999px;
+      background: var(--accent);
+      box-shadow: 0 0 12px rgba(249,115,22,.9);
+    }
+    .progress-outer {
+      margin: 8px 0 14px;
+    }
+    .progress-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: .75rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .progress-bar {
+      width: 100%;
+      height: 9px;
+      border-radius: 999px;
+      background: rgba(30,64,175,.35);
+      overflow: hidden;
+      position: relative;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #22c55e, #a3e635);
+      border-radius: 999px;
+      transition: width .25s ease-out;
+    }
+    .quiz-card {
+      background: radial-gradient(circle at top left, rgba(148,163,184,.35) 0, rgba(15,23,42,.9) 40%, #020617 100%);
+      border-radius: 18px;
+      padding: 16px 16px 14px;
+      border: 1px solid rgba(148,163,184,.45);
+      position: relative;
+      overflow: hidden;
+    }
+    .quiz-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      border-radius: inherit;
+      border: 1px solid rgba(148,163,184,.1);
+    }
+    .question-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      align-items: flex-start;
+    }
+    .question-meta {
+      font-size: .75rem;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .question-tag {
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(15,23,42,.7);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .question-tag span.dot {
+      width: 7px; height: 7px;
+      border-radius: 999px;
+      background: #38bdf8;
+    }
+    .score-pill {
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(15,23,42,.7);
+      font-size: .75rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: var(--muted);
+    }
+    .score-pill strong { color: #fbbf24; }
+    .question-text {
+      font-size: 1rem;
+      margin-bottom: 10px;
+      line-height: 1.5;
+    }
+    .options {
+      display: grid;
+      gap: 8px;
+    }
+    .option-btn {
+      width: 100%;
+      border: 1px solid rgba(148,163,184,.55);
+      background: rgba(15,23,42,.8);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 8px 12px;
+      text-align: left;
+      font-size: .9rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: all .18s ease-out;
+    }
+    .option-btn span.letter {
+      width: 22px; height: 22px;
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: .7rem;
+      color: var(--muted);
+      background: rgba(15,23,42,.9);
+      flex-shrink: 0;
+    }
+    .option-btn span.text {
+      flex: 1;
+    }
+    .option-btn:hover {
+      border-color: var(--accent-soft);
+      background: rgba(15,23,42,.95);
+      transform: translateY(-1px);
+      box-shadow: 0 5px 14px rgba(15,23,42,.8);
+    }
+    .option-btn.correct {
+      border-color: rgba(34,197,94,.9);
+      background: rgba(22,163,74,.18);
+    }
+    .option-btn.wrong {
+      border-color: rgba(239,68,68,.9);
+      background: rgba(127,29,29,.4);
+    }
+    .option-btn.disabled {
+      opacity: .7;
+      cursor: default;
+      transform: none;
+      box-shadow: none;
+    }
+    .feedback {
+      margin-top: 8px;
+      font-size: .82rem;
+      min-height: 18px;
+      color: var(--muted);
+    }
+    .controls {
+      margin-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: .8rem;
+    }
+    .btn {
+      border-radius: 999px;
+      border: none;
+      padding: 7px 14px;
+      cursor: pointer;
+      font-size: .85rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all .15s ease-out;
+      white-space: nowrap;
+    }
+    .btn:disabled {
+      opacity: .4;
+      cursor: default;
+      transform: none;
+      box-shadow: none;
+    }
+    .btn-primary {
+      background: linear-gradient(90deg, #f97316, #fbbf24);
+      color: #111827;
+      box-shadow: 0 6px 16px rgba(251,191,36,.55);
+    }
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 24px rgba(251,191,36,.7);
+    }
+    .btn-ghost {
+      background: rgba(15,23,42,.75);
+      color: var(--muted);
+      border: 1px solid rgba(148,163,184,.6);
+    }
+    .btn-ghost:hover:not(:disabled) {
+      background: rgba(15,23,42,.95);
+      color: var(--text);
+    }
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .chip {
+      font-size: .72rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,.5);
+      background: rgba(15,23,42,.8);
+      color: var(--muted);
+    }
+    .chip strong {
+      color: #e5e7eb;
+      font-weight: 600;
+    }
+    .hidden { display: none !important; }
+
+    .result-view {
+      text-align: center;
+      padding: 26px 10px 10px;
+    }
+    .badge-ring {
+      width: 120px; height: 120px;
+      border-radius: 999px;
+      margin: 0 auto 10px;
+      background: radial-gradient(circle at top, #fbbf24 0, #f97316 40%, #ea580c 75%, #7c2d12 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 20px 40px rgba(250,204,21,.6);
+      position: relative;
+    }
+    .badge-ring::after {
+      content: "";
+      position: absolute;
+      inset: 10px;
+      border-radius: inherit;
+      border: 2px solid rgba(254,249,195,.7);
+    }
+    .badge-inner {
+      width: 72px; height: 72px;
+      border-radius: 999px;
+      background: rgba(15,23,42,.9);
+      border: 2px solid rgba(254,249,195,.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+    }
+    .result-title {
+      font-size: 1.2rem;
+      margin-bottom: 4px;
+    }
+    .result-sub {
+      font-size: .85rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .score-big {
+      font-size: 1rem;
+      margin-bottom: 8px;
+    }
+    .score-big strong {
+      color: #facc15;
+    }
+    .badge-label {
+      display: inline-flex;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(15,23,42,.8);
+      border: 1px solid rgba(148,163,184,.7);
+      font-size: .8rem;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+    .badge-label span.name {
+      color: #e5e7eb;
+      font-weight: 600;
+    }
+    .mini-hint {
+      font-size: .75rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    @media (max-width: 640px) {
+      .game-shell { padding: 14px; border-radius: 18px; }
+      .quiz-card { padding: 14px 12px; }
+      .question-text { font-size: .96rem; }
+      header.game-header { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <div class="game-shell">
+    <div class="brand-mark">
+      Kru Nui Sasipandh's Quiz 681202-060
+    </div>
+    <div class="glow-orb orb-1"></div>
+    <div class="glow-orb orb-2"></div>
+
+    <header class="game-header">
+      <div class="title-block">
+        <h1>🧠 ตรรกวิบัติ & ปริทรรศน์ Quiz</h1>
+        <div class="title-pill">
+          วิชาคณิตศาสตร์ ม.4 · <span class="em">ตรรกศาสตร์ ({totalQuestions} ข้อ)</span>
+        </div>
+        <div class="meta">
+          <span>5 ระดับความยาก</span>
+          <span>{totalQuestions} ข้อ</span>
+          <span>มี Badge & คำชมตอนจบ ✨</span>
+        </div>
+      </div>
+      <div>
+        <div class="level-badge">
+          <span class="chip-dot"></span>
+          <span id="levelLabel">ระดับที่ 1 · พื้นฐาน</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="progress-outer">
+      <div class="progress-row">
+        <span id="progressLabel">ข้อที่ 1 จาก {totalQuestions}</span>
+        <span id="brainMeterLabel">พลังตรรกะ 🧠 0%</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+
+    <main id="quizView" class="quiz-card">
+      <div class="question-top">
+        <div class="question-meta">
+          <span class="question-tag">
+            <span class="dot"></span>
+            <span id="difficultyTag">พื้นฐาน</span>
+          </span>
+          <div class="chip-row">
+            <span class="chip"><strong>หมวด</strong> ตรรกวิบัติ / ปริทรรศน์</span>
+            <span class="chip" id="chipLevel">ระดับ 1/5</span>
+          </div>
+        </div>
+        <div class="score-pill">
+          คะแนน: <strong id="scoreLabel">0</strong> / {totalQuestions}
+        </div>
+      </div>
+
+      <div id="questionText" class="question-text">
+      </div>
+
+      <div class="options" id="optionsContainer">
+      </div>
+
+      <div id="feedback" class="feedback"></div>
+
+      <div class="controls">
+        <button id="prevBtn" class="btn btn-ghost" type="button">⬅ ข้อก่อนหน้า</button>
+        <button id="nextBtn" class="btn btn-primary" type="button">ข้อต่อไป ➜</button>
+      </div>
+    </main>
+
+    <main id="resultView" class="quiz-card hidden">
+      <div class="result-view">
+        <div class="badge-ring">
+          <div class="badge-inner" id="badgeIcon">🧠</div>
+        </div>
+        <div class="badge-label">
+          🏅 <span class="name" id="badgeName">นักตรรกศาสตร์รุ่นเยาว์</span>
+        </div>
+        <div class="result-title" id="resultTitle">เยี่ยมมาก!</div>
+        <div class="result-sub" id="resultSubtitle">
+          คุณผ่านทั้ง 5 ระดับของตรรกวิบัติ & ปริทรรศน์
+        </div>
+        <div class="score-big" id="finalScoreText">
+          คะแนนรวมของคุณ: <strong>0 / {totalQuestions}</strong>
+        </div>
+        <div class="mini-hint" id="miniHint">
+          ยิ่งฝึกคิดอย่างมีเหตุผล ยิ่งป้องกันตัวเองจากข่าวปลอม & การชักจูงที่ไม่ถูกต้องได้ดีขึ้น
+        </div>
+        <div style="margin-top: 14px; display:flex; justify-content:center; gap:8px; flex-wrap:wrap;">
+          <button id="retryBtn" class="btn btn-primary" type="button">เล่นใหม่อีกครั้ง 🔁</button>
+        </div>
+      </div>
+    </main>
+
+  </div>
+
+  <script>
+    const questions = [
+  {
+    "text": "ข้อใดเป็นเหตุผลที่สมเหตุสมผลที่สุด?",
+    "options": [
+      "วันนี้เพื่อนสองคนในห้องป่วย → ห้องเราคงป่วยทั้งชั้น",
+      "ถ้าไม่อ่านหนังสือเลย ก็มีโอกาสสอบตก",
+      "แมวเดินผ่านหน้าบ้าน → วันนี้ต้องโชคร้าย",
+      "ต้องจริงเพราะครูยังไม่เถียง"
+    ],
+    "correctIndex": 1,
+    "id": 1,
+    "level": 1
+  },
+  {
+    "text": "ข้อใดไม่ใช่การด่วนสรุป (Hasty Generalization)?",
+    "options": [
+      "ฉันอ่านคอมเมนต์ 1 อันแล้วสรุปว่าทั้งเพจคิดเหมือนกันหมด",
+      "เห็นนักเรียนคนหนึ่งเก่ง คงทั้งโรงเรียนเก่ง",
+      "ดูสถิติทั้งปีแล้วสรุปว่าแนวโน้มคะแนนเพิ่มขึ้น",
+      "เพื่อนบอกว่าอร่อย แสดงว่าทุกร้านคงอร่อยเหมือนกันหมด"
+    ],
+    "correctIndex": 2,
+    "id": 2,
+    "level": 1
+  },
+  {
+    "text": "ข้อใดเป็นเพียง ‘ความเห็นส่วนตัว’ ยังไม่ใช่ตรรกวิบัติ?",
+    "options": [
+      "อาหารนี้อาจไม่อร่อยสำหรับฉัน",
+      "ใครไม่กินอาหารนี้คือคนไม่มีรสนิยม",
+      "เพราะเขาสูงจึงต้องฉลาดกว่า",
+      "เห็นควันเลยสรุปว่าไฟไหม้ทั้งหมู่บ้าน"
+    ],
+    "correctIndex": 0,
+    "id": 3,
+    "level": 1
+  },
+  {
+    "text": "ข้อใดเป็นตัวอย่างของการให้เหตุผลแบบถูกต้อง?",
+    "options": [
+      "ฝนตก 1 ครั้ง → โลกจะน้ำท่วมทั้งหมด",
+      "หากเปิดพัดลมแรงขึ้น อากาศจะไหลแรงขึ้น",
+      "เพื่อนล้มเพราะมีคนสาปเขา",
+      "ครูยิ้ม → ครูต้องชอบฉัน"
+    ],
+    "correctIndex": 1,
+    "id": 4,
+    "level": 1
+  },
+  {
+    "text": "เหตุผลใด ‘อาจเป็นจริง’ แต่ยังไม่มีข้อมูลพอ?",
+    "options": [
+      "ฉันไม่เห็น UFO → UFO ไม่มีจริง",
+      "เห็นคนหนึ่งใจดี → ทุกคนน่าจะใจดี",
+      "คนเดินเร็วอาจเพราะรีบไปทำธุระ",
+      "เพื่อนหาว → เขาต้องเบื่อฉัน"
+    ],
+    "correctIndex": 2,
+    "id": 5,
+    "level": 1
+  },
+  {
+    "text": "“อย่าฟังเขา เขาตัวเตี้ย!” เป็นตรรกวิบัติแบบใด?",
+    "options": [
+      "Strawman",
+      "Red Herring",
+      "Ad Hominem",
+      "Slippery Slope"
+    ],
+    "correctIndex": 2,
+    "id": 6,
+    "level": 2
+  },
+  {
+    "text": "“เพื่อน 2 คนไม่ส่งงาน → รุ่นนี้ขยันน้อยมาก” คือ fallacy แบบใด?",
+    "options": [
+      "Hasty Generalization",
+      "Appeal to Authority",
+      "False Cause",
+      "Strawman"
+    ],
+    "correctIndex": 0,
+    "id": 7,
+    "level": 2
+  },
+  {
+    "text": "“ครูดังใน TikTok บอกว่าสูตรนี้ถูก → ต้องถูกแน่” คือ…",
+    "options": [
+      "Appeal to Authority",
+      "Red Herring",
+      "False Cause",
+      "Ad Hominem"
+    ],
+    "correctIndex": 0,
+    "id": 8,
+    "level": 2
+  },
+  {
+    "text": "“หากไม่ระวัง จะล้ม จะเจ็บ จะเข้า รพ. จะเรียนไม่ได้ จะตกงานแน่!” คือ…",
+    "options": [
+      "Strawman",
+      "Slippery Slope",
+      "False Cause",
+      "Hasty Generalization"
+    ],
+    "correctIndex": 1,
+    "id": 9,
+    "level": 2
+  },
+  {
+    "text": "“ผมไม่เคยเห็นวิญญาณ ดังนั้นวิญญาณไม่มีจริง!” เป็น fallacy แบบใด?",
+    "options": [
+      "Argument from Ignorance",
+      "False Cause",
+      "Strawman",
+      "Ad Hominem"
+    ],
+    "correctIndex": 0,
+    "id": 10,
+    "level": 2
+  },
+  {
+    "text": "“เขาเล่นเกมเก่งมาก คงเรียนเก่งเหมือนกัน” เป็น fallacy แบบใด?",
+    "options": [
+      "False Cause",
+      "Hasty Generalization",
+      "Ad Hominem",
+      "Strawman"
+    ],
+    "correctIndex": 1,
+    "id": 11,
+    "level": 3
+  },
+  {
+    "text": "“อย่าฟังเหตุผลของเขา เขาเคยได้คะแนนต่ำ!” คือ fallacy แบบใด?",
+    "options": [
+      "Ad Hominem",
+      "Argument from Ignorance",
+      "False Cause",
+      "Red Herring"
+    ],
+    "correctIndex": 0,
+    "id": 12,
+    "level": 3
+  },
+  {
+    "text": "ข้อใดเป็นตัวอย่างของ ‘Strawman’ ที่ชัดเจนที่สุด?",
+    "options": [
+      "“ฉันชอบอ่านหนังสือ” → “อ๋อ เธอไม่ชอบเล่นกีฬา!”",
+      "“ฉันไม่เห็นข้อมูลพอ”",
+      "“ฉันคิดว่าพรุ่งนี้ฝนอาจตก”",
+      "“เพราะเขายิ้ม เขาต้องชอบฉัน”"
+    ],
+    "correctIndex": 0,
+    "id": 13,
+    "level": 3
+  },
+  {
+    "text": "“ทุกครั้งที่ฉันพกปากกาแดง คะแนนสอบออกมาดี → ปากกาแดงนำโชค!” คือ…",
+    "options": [
+      "False Cause",
+      "Hasty Generalization",
+      "Appeal to Authority",
+      "Slippery Slope"
+    ],
+    "correctIndex": 0,
+    "id": 14,
+    "level": 3
+  },
+  {
+    "text": "“เขาโกรธวันนี้เพราะเมื่อวานฉันกินไอศกรีม” คือ fallacy แบบใด?",
+    "options": [
+      "False Cause",
+      "Strawman",
+      "Red Herring",
+      "Ad Hominem"
+    ],
+    "correctIndex": 0,
+    "id": 15,
+    "level": 3
+  },
+  {
+    "text": "บทสนทนาใดมีโอกาสเกิดตรรกวิบัติมากกว่าหนึ่งแบบ?",
+    "options": [
+      "“อย่าฟังเขา เขาต่ำกว่า 160 ซม.”",
+      "“ผมไม่เห็นข้อมูล → ต้องผิดแน่นอน”",
+      "“เขาบอกอยากให้สนามหญ้าสะอาด → เขาต้องเกลียดเด็กซนแน่ๆ”",
+      "“เขาเรียนสายวิทย์ → เขาคงเก่งฟิสิกส์ทุกเรื่อง”"
+    ],
+    "correctIndex": 2,
+    "id": 16,
+    "level": 4
+  },
+  {
+    "text": "ข้อใดเป็นการเบี่ยงประเด็น (Red Herring)?",
+    "options": [
+      "“คุณทำผิดนะ” → “แต่เธอนั่นแหละทำผิดเมื่อวาน!”",
+      "“คุณช่วยพิสูจน์มั้ยว่าผิด?”",
+      "“ทุกคนคิดต่างกันได้”",
+      "“ฉันไม่แน่ใจ ขอข้อมูลเพิ่ม”"
+    ],
+    "correctIndex": 0,
+    "id": 17,
+    "level": 4
+  },
+  {
+    "text": "ข้อใดเป็น Slippery Slope ที่ชัดเจนที่สุด?",
+    "options": [
+      "“ถ้าเล่นเกมมากไป อาจทำให้เวลาอ่านหนังสือน้อยลง”",
+      "“ถ้าเล่นเกมวันนี้ พรุ่งนี้จะติดเกม ต่อไปจะเลิกเรียน แล้วตกงานแน่!”",
+      "“ถ้าไม่ทำงาน ก็ไม่มีผลลัพธ์”",
+      "“เขาชอบดนตรี แต่ไม่ได้แปลว่าจะสอบตก”"
+    ],
+    "correctIndex": 1,
+    "id": 18,
+    "level": 4
+  },
+  {
+    "text": "ข้อใดเป็น Hasty Generalization ที่ซ่อนในคำพูดสุภาพ?",
+    "options": [
+      "“ฉันเจอร้านนี้ไม่อร่อย ร้านอาหารไทยคงไม่อร่อยทั้งประเทศ”",
+      "“ฉันคิดว่ารสนี้ไม่ถูกปากฉันนะ”",
+      "“บางครั้งร้านอาหารก็ต่างคุณภาพกัน”",
+      "“ฉันยังต้องลองหลายร้านก่อนตัดสินใจ”"
+    ],
+    "correctIndex": 0,
+    "id": 19,
+    "level": 4
+  },
+  {
+    "text": "ข้อใดเข้าข่าย False Cause แบบแนบเนียน?",
+    "options": [
+      "“เขาไอเพราะเมื่อวานลมแรง”",
+      "“เขาไอเพราะเจอไวรัสจากเพื่อนที่ป่วย”",
+      "“เขาไอเพราะเขาเกิดวันอังคาร”",
+      "“เขาไอเพราะอากาศเย็นจัดตามรายงานแพทย์”"
+    ],
+    "correctIndex": 2,
+    "id": 20,
+    "level": 4
+  },
+  {
+    "text": "“ในข่าวบอกว่านักเรียนกลุ่มหนึ่งทะเลาะกัน → เด็กสมัยนี้ก้าวร้าวไปหมด” เข้าข่าย fallacy ใดมากที่สุด?",
+    "options": [
+      "Hasty Generalization",
+      "Appeal to Authority",
+      "Red Herring",
+      "Strawman"
+    ],
+    "correctIndex": 0,
+    "id": 21,
+    "level": 2
+  },
+  {
+    "text": "“เธอเสนอให้ใช้โทรศัพท์ในห้องเรียนอย่างมีขอบเขต → แปลว่าเธออยากให้นักเรียนเล่นเกมทั้งคาบ” คือ…",
+    "options": [
+      "Strawman",
+      "Ad Hominem",
+      "False Cause",
+      "Slippery Slope"
+    ],
+    "correctIndex": 0,
+    "id": 22,
+    "level": 2
+  },
+  {
+    "text": "“ครูยังไม่พิสูจน์ว่าผมผิด แสดงว่าผมถูก” เข้าข่าย…",
+    "options": [
+      "Argument from Ignorance",
+      "Appeal to Authority",
+      "Hasty Generalization",
+      "Red Herring"
+    ],
+    "correctIndex": 0,
+    "id": 23,
+    "level": 2
+  },
+  {
+    "text": "“เมื่อก่อนเด็กไม่เถียงครูเลย สมัยนั้นดีกว่าสมัยนี้แน่นอน” ใกล้เคียง fallacy แบบใด?",
+    "options": [
+      "Nostalgia Fallacy",
+      "False Cause",
+      "Ad Hominem",
+      "Slippery Slope"
+    ],
+    "correctIndex": 0,
+    "id": 24,
+    "level": 2
+  },
+  {
+    "text": "“เพราะนักเรียนรุ่นนี้ใช้โซเชียลเยอะ คะแนนจึงตกทั้งหมด” โดยไม่มีข้อมูลอื่นเลย คือ…",
+    "options": [
+      "False Cause",
+      "Strawman",
+      "Red Herring",
+      "Appeal to Emotion"
+    ],
+    "correctIndex": 0,
+    "id": 25,
+    "level": 2
+  },
+  {
+    "text": "“ใครไม่เชื่อข่าวในกลุ่มไลน์ แปลว่าไม่รักโรงเรียน” คือ fallacy ใด?",
+    "options": [
+      "False Dilemma",
+      "Ad Hominem",
+      "Red Herring",
+      "Appeal to Authority"
+    ],
+    "correctIndex": 0,
+    "id": 26,
+    "level": 2
+  },
+  {
+    "text": "“นักเรียนห้องนี้ส่วนใหญ่ชอบคณิตศาสตร์ → นักเรียนโรงเรียนนี้ทุกคนต้องชอบคณิตศาสตร์” คือ…",
+    "options": [
+      "Hasty Generalization",
+      "Slippery Slope",
+      "False Cause",
+      "Appeal to Tradition"
+    ],
+    "correctIndex": 0,
+    "id": 27,
+    "level": 2
+  },
+  {
+    "text": "“เราต้องทำแบบนี้เพราะทำกันมาตั้งแต่สมัยปู่ครูแล้ว” คือ…",
+    "options": [
+      "Appeal to Tradition",
+      "Appeal to Authority",
+      "Red Herring",
+      "Strawman"
+    ],
+    "correctIndex": 0,
+    "id": 28,
+    "level": 2
+  },
+  {
+    "text": "“อย่าเชื่อเขา เขามาจากห้องที่สอบตกบ่อย” เป็นตัวอย่างของ…",
+    "options": [
+      "Ad Hominem",
+      "False Cause",
+      "Red Herring",
+      "Slippery Slope"
+    ],
+    "correctIndex": 0,
+    "id": 29,
+    "level": 2
+  },
+  {
+    "text": "“เธอไม่ตอบแชตเราเลย แสดงว่าเธอเกลียดเราแน่ ๆ” เป็น fallacy ใด?",
+    "options": [
+      "Jumping to Conclusions (ด่วนสรุป)",
+      "Red Herring",
+      "Strawman",
+      "False Cause"
+    ],
+    "correctIndex": 0,
+    "id": 30,
+    "level": 2
+  },
+  {
+    "text": "“หากไม่ยกเลิกการบ้าน วันนี้ พรุ่งนี้เด็กจะล้มป่วยแน่นอน” โดยไม่มีหลักฐานรองรับ คือ…",
+    "options": [
+      "Slippery Slope",
+      "Ad Hominem",
+      "Strawman",
+      "Appeal to Fear"
+    ],
+    "correctIndex": 0,
+    "id": 31,
+    "level": 3
+  },
+  {
+    "text": "“ครูเอ เขียนหนังสือเล่มดังเรื่องหนึ่ง ดังนั้นทุกความเห็นของครูเอต้องถูกเสมอ” คือ…",
+    "options": [
+      "Appeal to Authority",
+      "False Cause",
+      "Red Herring",
+      "Hasty Generalization"
+    ],
+    "correctIndex": 0,
+    "id": 32,
+    "level": 3
+  },
+  {
+    "text": "“เขาพูดผิดเรื่องหนึ่ง ดังนั้นสิ่งที่เขาพูดทุกเรื่องต้องผิด” เข้าข่าย…",
+    "options": [
+      "Hasty Generalization",
+      "Ad Hominem",
+      "Strawman",
+      "False Dilemma"
+    ],
+    "correctIndex": 0,
+    "id": 33,
+    "level": 3
+  },
+  {
+    "text": "“ไม่มีใครพิสูจน์ได้ว่าไสยศาสตร์ไม่จริง ดังนั้นต้องจริงแน่นอน” คือ…",
+    "options": [
+      "Argument from Ignorance",
+      "Appeal to Emotion",
+      "Red Herring",
+      "False Cause"
+    ],
+    "correctIndex": 0,
+    "id": 34,
+    "level": 3
+  },
+  {
+    "text": "“เพราะเราเปลี่ยนสีเครื่องแบบนักเรียน ผลการเรียนเลยดีขึ้น” โดยไม่ได้ดูปัจจัยอื่น เป็นตัวอย่างของ…",
+    "options": [
+      "False Cause",
+      "Slippery Slope",
+      "Strawman",
+      "Appeal to Popularity"
+    ],
+    "correctIndex": 0,
+    "id": 35,
+    "level": 3
+  },
+  {
+    "text": "“ทุกคนในอินเทอร์เน็ตบอกว่าเรื่องนี้จริง ดังนั้นต้องจริงแน่นอน” คือ…",
+    "options": [
+      "Appeal to Popularity (Bandwagon)",
+      "Red Herring",
+      "Ad Hominem",
+      "False Cause"
+    ],
+    "correctIndex": 0,
+    "id": 36,
+    "level": 3
+  },
+  {
+    "text": "“เขาร้องไห้หนักมาก แสดงว่าต้องพูดความจริง” เป็นตัวอย่างของ…",
+    "options": [
+      "Appeal to Emotion",
+      "False Cause",
+      "Strawman",
+      "Hasty Generalization"
+    ],
+    "correctIndex": 0,
+    "id": 37,
+    "level": 3
+  },
+  {
+    "text": "“เรื่องนี้ต้องดี เพราะทำให้เรารู้สึกตื่นเต้นมีพลัง” เป็น fallacy ใด?",
+    "options": [
+      "Appeal to Emotion",
+      "Red Herring",
+      "Ad Hominem",
+      "False Dilemma"
+    ],
+    "correctIndex": 0,
+    "id": 38,
+    "level": 3
+  },
+  {
+    "text": "“ใครไม่เห็นด้วยกับแผนนี้ แสดงว่าไม่หวังดีต่อโรงเรียน” คือ…",
+    "options": [
+      "False Dilemma",
+      "Strawman",
+      "Red Herring",
+      "Appeal to Authority"
+    ],
+    "correctIndex": 0,
+    "id": 39,
+    "level": 3
+  },
+  {
+    "text": "“เพราะครูบอกว่าเรียนคณิตสำคัญ เราเลยไม่ต้องถามเหตุผล” เข้าข่าย…",
+    "options": [
+      "Appeal to Authority (แบบเกินเหตุ)",
+      "Ad Hominem",
+      "Strawman",
+      "False Cause"
+    ],
+    "correctIndex": 0,
+    "id": 40,
+    "level": 3
+  },
+  {
+    "text": "ข้อใดเป็นตัวอย่างของปริทรรศน์ (Paradox)?",
+    "options": [
+      "“ยิ่งวิ่งเร็ว ยิ่งไปไม่ถึงจุดหมายเพราะต้องผ่านระยะครึ่งเสมอ”",
+      "“เพื่อนยิ้ม → ต้องชอบฉัน”",
+      "“ไม่ได้พิสูจน์ว่าไม่จริง → ต้องจริงแน่”",
+      "“เขาสูงกว่า → ฉลาดกว่าแน่”"
+    ],
+    "correctIndex": 0,
+    "id": 41,
+    "level": 5
+  },
+  {
+    "text": "ข้อใดสะท้อนแนวคิดใกล้เคียง Russell’s Paradox มากที่สุด?",
+    "options": [
+      "“เซตของคนที่ไม่สระผมมีสมาชิกเป็นช่างตัดผมตัวเองไหม?”",
+      "“เพื่อนล้มเพราะโชคไม่ดี”",
+      "“ถ้าอ่านหนังสือมาก ตาจะล้า”",
+      "“ทุกคนต้องเชื่อเพราะครูพูด”"
+    ],
+    "correctIndex": 0,
+    "id": 42,
+    "level": 5
+  },
+  {
+    "text": "ข้อใดใกล้เคียงแนวคิด Thomson’s Lamp มากที่สุด?",
+    "options": [
+      "“สวิตช์เปิดปิดเร็วขึ้นเรื่อย ๆ และถามว่าสุดท้ายเปิดหรือปิด?”",
+      "“คนสองคนวิ่งแข่งกัน เต่าก็ชนะได้”",
+      "“เซตที่ไม่เป็นสมาชิกของตัวเอง”",
+      "“ย้อนเวลากลับไปฆ่าปู่ตัวเอง”"
+    ],
+    "correctIndex": 0,
+    "id": 43,
+    "level": 5
+  },
+  {
+    "text": "ข้อใดแสดงความแตกต่าง Fallacy vs Paradox ได้ชัดที่สุด?",
+    "options": [
+      "Fallacy = เหตุผลผิดจริง / Paradox = เหตุผลชวนคิดแม้ดูแย้ง",
+      "Fallacy = ปัญหาคณิตศาสตร์ / Paradox = ปัญหาการเมือง",
+      "Fallacy = สิ่งที่พูดชัดเจน / Paradox = สิ่งที่งงเสมอ",
+      "Fallacy = ข้อความยาก / Paradox = ข้อความง่าย"
+    ],
+    "correctIndex": 0,
+    "id": 44,
+    "level": 5
+  },
+  {
+    "text": "ข้อใดเป็น Paradox ไม่ใช่ Fallacy?",
+    "options": [
+      "“เขาไม่สูงดังนั้นไม่ฉลาด”",
+      "“เพื่อน 1 คนช้า → ทั้งห้องช้า”",
+      "“คนวิ่งเร็วต้องวิ่งผ่านครึ่งทางก่อนเสมอ ทำให้เหมือนจะไม่ถึงเป้าหมาย”",
+      "“เขาเกิดวันอังคาร → ต้องโชคดี”"
+    ],
+    "correctIndex": 2,
+    "id": 45,
+    "level": 5
+  },
+  {
+    "text": "“เรือที่ค่อย ๆ เปลี่ยนชิ้นส่วนทั้งหมดทีละชิ้น ยังเป็นเรือลำเดิมหรือไม่?” คำถามนี้จัดเป็นอะไร?",
+    "options": [
+      "ตรรกวิบัติแบบ False Cause",
+      "ปริทรรศน์ (Paradox) แบบ Ship of Theseus",
+      "Ad Hominem",
+      "Hasty Generalization"
+    ],
+    "correctIndex": 1,
+    "id": 46,
+    "level": 5
+  },
+  {
+    "text": "“ประโยคนี้เป็นประโยคเท็จ” ถ้าพิจารณาอย่างตรรกะ จัดเป็นอะไร?",
+    "options": [
+      "Liar Paradox",
+      "Appeal to Authority",
+      "Red Herring",
+      "Slippery Slope"
+    ],
+    "correctIndex": 0,
+    "id": 47,
+    "level": 5
+  },
+  {
+    "text": "ข้อใดต่อไปนี้เป็น ‘Paradox’ ที่ใช้ตั้งคำถามเกี่ยวกับการเดินทางข้ามเวลา?",
+    "options": [
+      "Grandfather Paradox",
+      "False Cause",
+      "Red Herring",
+      "Argument from Ignorance"
+    ],
+    "correctIndex": 0,
+    "id": 48,
+    "level": 5
+  },
+  {
+    "text": "ข้อใดเป็นตัวอย่างการใช้ Paradox เพื่อกระตุ้นให้คิดลึก ไม่ใช่เพื่อหลอกลวง?",
+    "options": [
+      "การตั้งคำถามแบบ Zeno’s Paradox เรื่องการวิ่งไล่เต่า",
+      "การบอกว่า “เพื่อนยิ้ม → ต้องชอบเราแน่”",
+      "การสรุปว่า “ไม่เห็นเหตุการณ์ → ไม่มีจริงแน่”",
+      "การบอกว่า “เขาเคยผิด → เขาต้องผิดเสมอ”"
+    ],
+    "correctIndex": 0,
+    "id": 49,
+    "level": 5
+  },
+  {
+    "text": "ข้อใดอธิบายความต่างของ Paradox กับ Fake News ได้ถูกต้องที่สุด?",
+    "options": [
+      "Paradox = คำถามเชิงเหตุผลลึกซึ้ง / Fake News = ข่าวที่จงใจบิดเบือน",
+      "Paradox = ข่าวลือ / Fake News = เรื่องตลก",
+      "Paradox = ประโยคเท็จทั้งหมด / Fake News = ประโยคจริงทั้งหมด",
+      "ทั้งสองอย่างคือสิ่งเดียวกัน"
+    ],
+    "correctIndex": 0,
+    "id": 50,
+    "level": 5
+  },
+  {
+    "text": "“ถ้าเซตหนึ่งประกอบด้วยทุกเซตที่ ‘ไม่เป็นสมาชิกของตนเอง’ แล้วมันเป็นสมาชิกของตัวเองหรือไม่?” เป็นตัวอย่างของอะไร?",
+    "options": [
+      "False Cause",
+      "Russell’s Paradox",
+      "Ad Hominem",
+      "Strawman"
+    ],
+    "correctIndex": 1,
+    "id": 51,
+    "level": 5
+  },
+  {
+    "text": "ข้อใดเป็นลักษณะสำคัญของ Paradox โดยทั่วไป?",
+    "options": [
+      "ฟังแล้วผิดทันทีและใช้ไม่ได้เลย",
+      "ฟังแล้วเหมือนขัดแย้ง แต่ถ้าคิดดี ๆ จะเห็นว่าชวนให้ทบทวนแนวคิดเดิม",
+      "ใช้ด่าคู่กรณีโดยไม่มองเหตุผล",
+      "ใช้เพื่อหลอกให้คนอื่นเชื่อข้อมูลปลอม"
+    ],
+    "correctIndex": 1,
+    "id": 52,
+    "level": 5
+  },
+  {
+    "text": "“เราจะไปถึงจุดหมายได้อย่างไร หากต้องผ่านจุดกึ่งกลางเสมอแบบไม่มีสิ้นสุด?” คำถามนี้ช่วยเปิดทางไปสู่แนวคิดทางคณิตศาสตร์ใดมากที่สุด?",
+    "options": [
+      "ทฤษฎีเซตแบบกำลังสอง",
+      "แนวคิดลิมิตและแคลคูลัส",
+      "ทฤษฎีจำนวนเฉพาะ",
+      "การแยกตัวประกอบพหุนาม"
+    ],
+    "correctIndex": 1,
+    "id": 53,
+    "level": 5
+  },
+  {
+    "text": "ข้อใดต่อไปนี้เป็น Fallacy ไม่ใช่ Paradox?",
+    "options": [
+      "“เขาพูดผิดครั้งหนึ่ง → เขาต้องผิดตลอดไป”",
+      "“สวิตช์เปิดปิดไม่สิ้นสุดในเวลาจำกัด”",
+      "“เซตของทุกเซตที่ไม่เป็นสมาชิกของตนเอง”",
+      "“ประโยคนี้เป็นประโยคเท็จ”"
+    ],
+    "correctIndex": 0,
+    "id": 54,
+    "level": 5
+  },
+  {
+    "text": "ในเชิงการเรียนการสอน ตรรกวิบัติและปริทรรศน์เหมาะกับการฝึกอะไร?",
+    "options": [
+      "การท่องจำอย่างเดียว",
+      "การคิดวิเคราะห์และตั้งคำถามต่อข้อมูล",
+      "การเล่าเรื่องโดยไม่ตรวจสอบ",
+      "การเชื่อข่าวลือเร็วขึ้น"
+    ],
+    "correctIndex": 1,
+    "id": 55,
+    "level": 5
+  },
+  {
+    "text": "ข้อใดคือการใช้ความรู้เรื่อง Fallacy เพื่อป้องกันตนเองในโลกออนไลน์?",
+    "options": [
+      "ตรวจสอบว่าข่าวนั้นใช้การโจมตีตัวบุคคลแทนการให้เหตุผลหรือไม่",
+      "เชื่อทุกข่าวที่แชร์บ่อย",
+      "ตัดสินใจจากคอมเมนต์แรกที่เห็น",
+      "เชื่อข่าวที่ทำให้รู้สึกโกรธทันที"
+    ],
+    "correctIndex": 0,
+    "id": 56,
+    "level": 5
+  },
+  {
+    "text": "ข้อใดคือการเปรียบเทียบที่ถูกต้องระหว่าง Fallacy และ Paradox?",
+    "options": [
+      "Fallacy = เหตุผลผิดแต่ดูเหมือนถูก / Paradox = เหตุผลที่ทำให้เราต้องตั้งคำถามต่อกรอบคิดเดิม",
+      "Fallacy = เรื่องเล่า / Paradox = คณิตศาสตร์เท่านั้น",
+      "Fallacy = ข่าวจริง / Paradox = ข่าวปลอม",
+      "ทั้งสองคือการโกหกเหมือนกัน"
+    ],
+    "correctIndex": 0,
+    "id": 57,
+    "level": 5
+  },
+  {
+    "text": "ข้อใดต่อไปนี้เป็น Paradox ที่เกี่ยวข้องกับเวลา?",
+    "options": [
+      "การด่วนสรุปจากตัวอย่างน้อย",
+      "Grandfather Paradox",
+      "Strawman Fallacy",
+      "Red Herring"
+    ],
+    "correctIndex": 1,
+    "id": 58,
+    "level": 5
+  },
+  {
+    "text": "ข้อใดช่วยอธิบายว่าทำไมเราควรสอนทั้ง Fallacy และ Paradox ในวิชาตรรกศาสตร์?",
+    "options": [
+      "เพราะจะได้มีข้อสอบเยอะ ๆ",
+      "เพราะช่วยให้ผู้เรียนรู้เท่าทันการชักจูง และเห็นความลึกซึ้งของแนวคิดเชิงตรรกะ",
+      "เพราะต้องแข่งกันจำชื่อให้ได้มากที่สุด",
+      "เพราะเป็นเนื้อหาที่ใช้แค่ในห้องเรียนเท่านั้น"
+    ],
+    "correctIndex": 1,
+    "id": 59,
+    "level": 5
+  },
+  {
+    "text": "เมื่อผู้เรียนเข้าใจทั้ง Fallacy และ Paradox ดีแล้ว ผลที่ตามมาอย่างเหมาะสมที่สุดคืออะไร?",
+    "options": [
+      "ไม่เชื่ออะไรเลยทุกเรื่อง",
+      "ใช้เหตุผลอย่างมีสติ รอบคอบ และเปิดใจรับมุมมองใหม่",
+      "เชื่อเฉพาะสิ่งที่ตนเองคิดเท่านั้น",
+      "ใช้ตรรกะไปโจมตีผู้อื่น"
+    ],
+    "correctIndex": 1,
+    "id": 60,
+    "level": 5
+  }
+];
+
+    const totalQuestions = questions.length;
+
+    const levelNames = {
+      1: "ระดับที่ 1 · พื้นฐาน (ทดสอบเชาวน์ปัญญา)",
+      2: "ระดับที่ 2 · ระดับกลาง (คิดวิเคราะห์เบื้องต้น)",
+      3: "ระดับที่ 3 · กลางค่อนข้างสูง (เข้าใจชนิดตรรกวิบัติ)",
+      4: "ระดับที่ 4 · ระดับสูง (โจทย์พลิกแพลง)",
+      5: "ระดับที่ 5 · สูงสุด (ปริทรรศน์ & เปรียบเทียบ)"
+    };
+
+    const levelTag = {
+      1: "พื้นฐาน",
+      2: "คิดวิเคราะห์เบื้องต้น",
+      3: "เข้าใจชนิดตรรกวิบัติ",
+      4: "โจทย์พลิกแพลง",
+      5: "ปริทรรศน์ & เปรียบเทียบ"
+    };
+
+    let currentIndex = 0;
+    let score = 0;
+    let answered = new Array(totalQuestions).fill(false);
+    let chosen = new Array(totalQuestions).fill(null);
+
+    const levelLabelEl = document.getElementById("levelLabel");
+    const progressLabelEl = document.getElementById("progressLabel");
+    const brainMeterLabelEl = document.getElementById("brainMeterLabel");
+    const progressFillEl = document.getElementById("progressFill");
+    const difficultyTagEl = document.getElementById("difficultyTag");
+    const chipLevelEl = document.getElementById("chipLevel");
+    const scoreLabelEl = document.getElementById("scoreLabel");
+    const questionTextEl = document.getElementById("questionText");
+    const optionsContainerEl = document.getElementById("optionsContainer");
+    const feedbackEl = document.getElementById("feedback");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+
+    const quizViewEl = document.getElementById("quizView");
+    const resultViewEl = document.getElementById("resultView");
+    const badgeIconEl = document.getElementById("badgeIcon");
+    const badgeNameEl = document.getElementById("badgeName");
+    const resultTitleEl = document.getElementById("resultTitle");
+    const resultSubtitleEl = document.getElementById("resultSubtitle");
+    const finalScoreTextEl = document.getElementById("finalScoreText");
+    const miniHintEl = document.getElementById("miniHint");
+    const retryBtn = document.getElementById("retryBtn");
+
+    function updateHeader() {
+      const q = questions[currentIndex];
+      const level = q.level || 1;
+      levelLabelEl.textContent = levelNames[level] || "ตรรกวิบัติ Quiz";
+      difficultyTagEl.textContent = levelTag[level] || "ตรรกวิบัติ";
+      chipLevelEl.textContent = `ระดับ ${level}/5`;
+
+      const progress = ((currentIndex + 1) / totalQuestions) * 100;
+      progressFillEl.style.width = progress + "%";
+      progressLabelEl.textContent = `ข้อที่ ${currentIndex + 1} จาก ${totalQuestions}`;
+      brainMeterLabelEl.textContent = `พลังตรรกะ 🧠 ${Math.round(progress)}%`;
+      scoreLabelEl.textContent = score.toString();
+    }
+
+    function renderQuestion() {
+      const q = questions[currentIndex];
+      updateHeader();
+
+      questionTextEl.textContent = q.text;
+      optionsContainerEl.innerHTML = "";
+      feedbackEl.textContent = "";
+
+      const letters = ["A", "B", "C", "D"];
+      q.options.forEach((opt, i) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.type = "button";
+
+        const letterSpan = document.createElement("span");
+        letterSpan.className = "letter";
+        letterSpan.textContent = letters[i];
+
+        const textSpan = document.createElement("span");
+        textSpan.className = "text";
+        textSpan.textContent = opt;
+
+        btn.appendChild(letterSpan);
+        btn.appendChild(textSpan);
+
+        if (answered[currentIndex]) {
+          btn.classList.add("disabled");
+          if (i === q.correctIndex) {
+            btn.classList.add("correct");
+          }
+          if (chosen[currentIndex] === i && i !== q.correctIndex) {
+            btn.classList.add("wrong");
+          }
+        } else {
+          btn.addEventListener("click", () => handleAnswer(i));
+        }
+
+        optionsContainerEl.appendChild(btn);
+      });
+
+      prevBtn.disabled = currentIndex == 0;
+      nextBtn.textContent = currentIndex === totalQuestions - 1 ? "ดูผลลัพธ์ 🏁" : "ข้อต่อไป ➜";
+    }
+
+    function handleAnswer(selectedIndex) {
+      const q = questions[currentIndex];
+      if (answered[currentIndex]) return;
+
+      answered[currentIndex] = true;
+      chosen[currentIndex] = selectedIndex;
+
+      const isCorrect = selectedIndex === q.correctIndex;
+      if (isCorrect) {
+        score += 1;
+        feedbackEl.textContent = "✅ เยี่ยมมาก! คุณเลือกคำตอบที่สมเหตุสมผล";
+      } else {
+        feedbackEl.textContent = "❌ ยังไม่ใช่คำตอบที่ดีที่สุด ลองดูว่าตรรกะส่วนไหนสะดุด";
+      }
+
+      scoreLabelEl.textContent = score.toString();
+
+      const buttons = optionsContainerEl.querySelectorAll(".option-btn");
+      buttons.forEach((btn, idx) => {
+        btn.classList.add("disabled");
+        if (idx === q.correctIndex) {
+          btn.classList.add("correct");
+        } else if (idx === selectedIndex) {
+          btn.classList.add("wrong");
+        }
+      });
+    }
+
+    function showResult() {
+      quizViewEl.classList.add("hidden");
+      resultViewEl.classList.remove("hidden");
+
+      finalScoreTextEl.innerHTML = `คะแนนรวมของคุณ: <strong>${score} / ${totalQuestions}</strong>`;
+
+      let badgeName = "นักตรรกศาสตร์ฝึกหัด";
+      let title = "เริ่มต้นได้ดี!";
+      let subtitle = "คุณกำลังวางรากฐานการคิดอย่างมีเหตุผลต่อไป";
+      let icon = "🧠";
+      let hint = "ลองทบทวนตัวอย่างตรรกวิบัติแต่ละแบบ แล้วเล่นใหม่อีกครั้งเพื่อทำคะแนนให้ดียิ่งขึ้น";
+
+      const percent = (score / totalQuestions) * 100;
+
+      if (percent >= 90) {
+        badgeName = "Master of Logic & Paradox";
+        title = "สุดยอด! 💡";
+        subtitle = "คุณแยกแยะได้ทั้งตรรกวิบัติและปริทรรศน์อย่างเฉียบคม";
+        icon = "⚡🧠";
+        hint = "ลองสังเกตตรรกวิบัติและปริทรรศน์ในชีวิตประจำวัน แล้วนำไปเล่าให้เพื่อนฟัง";
+      } else if (percent >= 75) {
+        badgeName = "นักคิดวิเคราะห์ระดับสูง";
+        title = "เยี่ยมมาก!";
+        subtitle = "คุณเข้าใจตรรกวิบัติส่วนใหญ่ได้อย่างดี และเริ่มมองเห็นความลึกของปริทรรศน์";
+        icon = "🧠✨";
+        hint = "ลองฝึกอธิบายตัวอย่าง Fallacy แต่ละแบบด้วยคำของตัวเอง";
+      } else if (percent >= 50) {
+        badgeName = "นักตรรกศาสตร์รุ่นเยาว์";
+        title = "ดีมาก!";
+        subtitle = "คุณเริ่มจับทางตรรกวิบัติได้แล้ว เหลือเพียงฝึกให้ชัดขึ้น";
+        icon = "🧠💡";
+        hint = "เวลาเห็นเหตุผลแปลก ๆ ในโลกออนไลน์ ลองถามว่า ‘มีหลักฐานอะไรยืนยัน?’";
+      }
+
+      badgeNameEl.textContent = badgeName;
+      resultTitleEl.textContent = title;
+      resultSubtitleEl.textContent = subtitle;
+      badgeIconEl.textContent = icon;
+      miniHintEl.textContent = hint;
+    }
+
+    nextBtn.addEventListener("click", () => {
+      if (currentIndex === totalQuestions - 1) {
+        showResult();
+      } else {
+        currentIndex++;
+        renderQuestion();
+      }
+    });
+
+    prevBtn.addEventListener("click", () => {
+      if (currentIndex > 0) {
+        currentIndex--;
+        renderQuestion();
+      }
+    });
+
+    retryBtn.addEventListener("click", () => {
+      currentIndex = 0;
+      score = 0;
+      answered.fill(false);
+      chosen.fill(null);
+      quizViewEl.classList.remove("hidden");
+      resultViewEl.classList.add("hidden");
+      renderQuestion();
+    });
+
+    renderQuestion();
+  </script>
+</body>
+</html>
